@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel &mdash; Obsessed Luxury Group</title>
+    <link rel="stylesheet" href="../css/main.css">
+</head>
+<body class="dark">
+
+<!-- Login Screen -->
+<div id="login-screen" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px">
+    <div class="card" style="width:100%;max-width:400px">
+        <div class="card-body" style="padding:40px">
+            <div style="text-align:center;margin-bottom:32px">
+                <div style="font-size:2rem;margin-bottom:8px">&#9632;</div>
+                <h1 style="color:var(--silver);font-size:1.5rem">Obsessed Luxury Group</h1>
+                <p style="color:var(--gray-text);font-size:0.9rem">Admin Portal</p>
+            </div>
+            <form id="login-form">
+                <div class="form-group"><label>Username</label><input type="text" id="login-user" autocomplete="username" required></div>
+                <div class="form-group"><label>Password</label><input type="password" id="login-pass" autocomplete="current-password" required></div>
+                <div id="login-alert" class="alert"></div>
+                <button type="submit" class="btn btn-primary" style="width:100%">Sign In</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Panel -->
+<div id="admin-panel" style="display:none">
+    <div class="admin-layout">
+        <div class="admin-sidebar">
+            <a href="/" class="logo" target="_blank" style="font-family:var(--font-heading);font-size:1rem;color:var(--silver);text-decoration:none;letter-spacing:0.1em;padding:0 20px 24px;border-bottom:1px solid #2a2a2a;display:block;margin-bottom:16px">&#9632; OLG</a>
+            <button class="admin-nav-item active" data-section="properties">&#127963;&#65039; Properties</button>
+            <button class="admin-nav-item" data-section="leads">&#128203; Leads</button>
+            <button class="admin-nav-item" data-section="scraper">&#128269; Scraper</button>
+            <button class="admin-nav-item" onclick="window.location.href='/admin/editor'">&#9999;&#65039; Page Editor</button>
+            <button class="admin-nav-item" id="logout-btn" style="margin-top:16px;color:#f44336">&#128682; Logout</button>
+        </div>
+        <div class="admin-main">
+            <!-- Properties -->
+            <div id="section-properties" class="admin-section">
+                <div class="admin-header">
+                    <h1>Properties</h1>
+                    <button class="btn btn-primary" onclick="openPropertyModal()">+ Add Property</button>
+                </div>
+                <div class="card" style="overflow:auto">
+                    <table class="admin-table">
+                        <thead><tr><th>Property</th><th>Price</th><th>Location</th><th>Status</th><th>Featured</th><th>Actions</th></tr></thead>
+                        <tbody id="property-table-body"><tr><td colspan="6" style="text-align:center;color:var(--gray-text);padding:32px">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Leads -->
+            <div id="section-leads" class="admin-section" style="display:none">
+                <div class="admin-header"><h1>Leads</h1></div>
+                <div class="card" style="overflow:auto">
+                    <table class="admin-table">
+                        <thead><tr><th>Email</th><th>Phone</th><th>Type</th><th>Property</th><th>Verified</th><th>Date</th></tr></thead>
+                        <tbody id="leads-table-body"><tr><td colspan="6" style="text-align:center;color:var(--gray-text);padding:32px">Loading...</td></tr></tbody>
+                    </table>
+                </div>
+            </div>
+            <!-- Scraper -->
+            <div id="section-scraper" class="admin-section" style="display:none">
+                <div class="admin-header"><h1>Property Scraper</h1></div>
+                <div class="card"><div class="card-body">
+                    <p style="color:var(--gray-text);margin-bottom:20px">Paste a property listing URL to scrape data and prefill a new property.</p>
+                    <div class="form-group"><label>Listing URL</label><input type="url" id="scrape-url" placeholder="https://www.keygleeatl.com/active"></div>
+                    <button class="btn btn-primary" id="scrape-btn" onclick="scrapeUrl()">Scrape Property Data</button>
+                    <div id="scrape-alert" class="alert" style="margin-top:16px"></div>
+                    <div id="scrape-result" style="margin-top:24px;display:none"></div>
+                </div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Property Modal -->
+<div class="modal-overlay" id="property-modal">
+    <div class="modal">
+        <button class="modal-close" onclick="closeModal()">&#10005;</button>
+        <h2 id="modal-title">Add Property</h2>
+        <form id="property-form" enctype="multipart/form-data">
+            <input type="hidden" id="prop-id">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+                <div class="form-group" style="grid-column:1/-1"><label>Title *</label><input type="text" id="prop-title" required></div>
+                <div class="form-group"><label>Price ($) *</label><input type="number" id="prop-price" required></div>
+                <div class="form-group"><label>Location *</label><input type="text" id="prop-location" required></div>
+                <div class="form-group"><label>Property Type</label><select id="prop-type"><option value="">Select type</option><option>Single Family</option><option>Multi-Family</option><option>Commercial</option><option>Condo</option><option>Land</option><option>Mixed Use</option></select></div>
+                <div class="form-group"><label>Bedrooms</label><input type="number" id="prop-beds"></div>
+                <div class="form-group"><label>Bathrooms</label><input type="number" id="prop-baths" step="0.5"></div>
+                <div class="form-group"><label>Sq Footage</label><input type="number" id="prop-area"></div>
+                <div class="form-group"><label>Year Built</label><input type="number" id="prop-year"></div>
+                <div class="form-group"><label>Cap Rate</label><input type="text" id="prop-caprate" placeholder="8.5%"></div>
+                <div class="form-group"><label>ROI</label><input type="text" id="prop-roi" placeholder="12%"></div>
+                <div class="form-group" style="grid-column:1/-1"><label>Description</label><textarea id="prop-desc"></textarea></div>
+                <div class="form-group" style="grid-column:1/-1"><label>Amenities (comma separated)</label><input type="text" id="prop-amenities" placeholder="Pool, Gym, Parking"></div>
+                <div class="form-group" style="grid-column:1/-1"><label>Images</label><input type="file" id="prop-images" multiple accept="image/*"><div class="image-preview-grid" id="image-previews"></div></div>
+                <div class="form-group" style="display:flex;gap:20px;align-items:center">
+                    <label class="form-check" style="text-transform:none;letter-spacing:0"><input type="checkbox" id="prop-active" checked> Active</label>
+                    <label class="form-check" style="text-transform:none;letter-spacing:0"><input type="checkbox" id="prop-featured"> Featured</label>
+                </div>
+            </div>
+            <div id="modal-alert" class="alert"></div>
+            <div style="display:flex;gap:12px;margin-top:16px">
+                <button type="submit" class="btn btn-primary" style="flex:1">Save Property</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function(){var t=localStorage.getItem('admin_theme')||'light';document.body.className=t;})();
+var adminToken=localStorage.getItem('admin_token');
+document.addEventListener('DOMContentLoaded',function(){
+    if(adminToken) verifyAndInit();
+    document.getElementById('login-form').addEventListener('submit',async function(e){
+        e.preventDefault();
+        var alertEl=document.getElementById('login-alert');
+        try{
+            var res=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('login-user').value,password:document.getElementById('login-pass').value})});
+            var data=await res.json();
+            if(data.success){adminToken=data.token;localStorage.setItem('admin_token',adminToken);initPanel();}
+            else{showAlert(alertEl,data.message||'Invalid credentials','error');}
+        }catch(err){showAlert(alertEl,'Connection error','error');}
+    });
+    document.getElementById('logout-btn').addEventListener('click',function(){localStorage.removeItem('admin_token');adminToken=null;document.getElementById('admin-panel').style.display='none';document.getElementById('login-screen').style.display='flex';});
+    document.querySelectorAll('.admin-nav-item[data-section]').forEach(function(btn){
+        btn.addEventListener('click',function(){
+            document.querySelectorAll('.admin-nav-item').forEach(function(b){b.classList.remove('active');});
+            document.querySelectorAll('.admin-section').forEach(function(s){s.style.display='none';});
+            this.classList.add('active');
+            document.getElementById('section-'+this.dataset.section).style.display='block';
+            if(this.dataset.section==='leads') loadLeads();
+        });
+    });
+    document.getElementById('prop-images').addEventListener('change',function(){
+        var previews=document.getElementById('image-previews');previews.innerHTML='';
+        Array.from(this.files).forEach(function(file){var reader=new FileReader();reader.onload=function(e){previews.innerHTML+='<div class="image-preview-item"><img src="'+e.target.result+'" alt="preview"></div>';};reader.readAsDataURL(file);});
+    });
+    document.getElementById('property-form').addEventListener('submit',saveProperty);
+});
+async function verifyAndInit(){
+    try{var res=await fetch('/api/auth/verify',{headers:{'Authorization':'Bearer '+adminToken}});if(res.ok){initPanel();}else{localStorage.removeItem('admin_token');adminToken=null;}}
+    catch(e){localStorage.removeItem('admin_token');adminToken=null;}
+}
+function initPanel(){document.getElementById('login-screen').style.display='none';document.getElementById('admin-panel').style.display='block';loadProperties();}
+async function loadProperties(){
+    var body=document.getElementById('property-table-body');
+    try{
+        var res=await fetch('/api/properties?all=true',{headers:{'Authorization':'Bearer '+adminToken}});
+        var props=await res.json();
+        if(!props.length){body.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--gray-text);padding:32px">No properties yet. Add one!</td></tr>';return;}
+        body.innerHTML=props.map(function(p){
+            var img=p.images&&p.images[0]?'<img src="'+p.images[0]+'" style="width:48px;height:36px;object-fit:cover;border-radius:4px">':'<div style="width:48px;height:36px;background:#2a2a2a;border-radius:4px"></div>';
+            return '<tr><td><div style="display:flex;align-items:center;gap:12px">'+img+'<span style="color:var(--silver)">'+p.title+'</span></div></td><td>$'+Number(p.price).toLocaleString()+'</td><td>'+p.location+'</td><td><span class="badge '+(p.isActive?'badge-active':'badge-inactive')+'">'+(p.isActive?'Active':'Inactive')+'</span></td><td>'+(p.isFeatured?'&#11088;':'&mdash;')+'</td><td><div style="display:flex;gap:8px"><button class="btn btn-outline btn-sm" onclick="editProperty(\''+p._id+'\')">Edit</button><button class="btn btn-danger btn-sm" onclick="deleteProperty(\''+p._id+'\',this)">Delete</button></div></td></tr>';
+        }).join('');
+    }catch(err){body.innerHTML='<tr><td colspan="6" style="color:var(--gray-text)">Error loading properties</td></tr>';}
+}
+async function loadLeads(){
+    var body=document.getElementById('leads-table-body');
+    try{
+        var res=await fetch('/api/leads',{headers:{'Authorization':'Bearer '+adminToken}});
+        var leads=await res.json();
+        if(!leads.length){body.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--gray-text);padding:32px">No leads yet.</td></tr>';return;}
+        body.innerHTML=leads.map(function(l){return '<tr><td>'+l.email+'</td><td>'+(l.phone||'&mdash;')+'</td><td><span class="badge badge-verified">'+l.type+'</span></td><td>'+(l.propertyId&&l.propertyId.title?l.propertyId.title:'&mdash;')+'</td><td>'+(l.isVerified?'&#9989;':'&#9203;')+'</td><td>'+new Date(l.createdAt).toLocaleDateString()+'</td></tr>';}).join('');
+    }catch(err){body.innerHTML='<tr><td colspan="6" style="color:var(--gray-text)">Error loading leads</td></tr>';}
+}
+function openPropertyModal(data){
+    document.getElementById('modal-title').textContent=data?'Edit Property':'Add Property';
+    document.getElementById('property-form').reset();
+    document.getElementById('image-previews').innerHTML='';
+    document.getElementById('modal-alert').className='alert';
+    if(data){
+        document.getElementById('prop-id').value=data._id||'';
+        document.getElementById('prop-title').value=data.title||'';
+        document.getElementById('prop-price').value=data.price||'';
+        document.getElementById('prop-location').value=data.location||'';
+        document.getElementById('prop-desc').value=data.description||'';
+        document.getElementById('prop-type').value=(data.attributes&&data.attributes.propertyType)||'';
+        document.getElementById('prop-beds').value=(data.attributes&&data.attributes.bedrooms)||'';
+        document.getElementById('prop-baths').value=(data.attributes&&data.attributes.bathrooms)||'';
+        document.getElementById('prop-area').value=(data.attributes&&data.attributes.area)||'';
+        document.getElementById('prop-year').value=(data.attributes&&data.attributes.yearBuilt)||'';
+        document.getElementById('prop-caprate').value=(data.attributes&&data.attributes.capRate)||'';
+        document.getElementById('prop-roi').value=(data.attributes&&data.attributes.roi)||'';
+        document.getElementById('prop-amenities').value=(data.attributes&&data.attributes.amenities)?data.attributes.amenities.join(', '):'';
+        document.getElementById('prop-active').checked=data.isActive!==false;
+        document.getElementById('prop-featured').checked=data.isFeatured||false;
+        if(data.images&&data.images.length){document.getElementById('image-previews').innerHTML=data.images.map(function(img){return '<div class="image-preview-item"><img src="'+img+'" alt="Property"></div>';}).join('');}
+    }
+    document.getElementById('property-modal').classList.add('open');
+}
+async function editProperty(id){var res=await fetch('/api/properties/'+id);var data=await res.json();openPropertyModal(data);}
+function closeModal(){document.getElementById('property-modal').classList.remove('open');}
+async function saveProperty(e){
+    e.preventDefault();
+    var alertEl=document.getElementById('modal-alert');
+    var id=document.getElementById('prop-id').value;
+    var aminitiesVal=document.getElementById('prop-amenities').value;
+    var propData={title:document.getElementById('prop-title').value,price:document.getElementById('prop-price').value,location:document.getElementById('prop-location').value,description:document.getElementById('prop-desc').value,isActive:document.getElementById('prop-active').checked,isFeatured:document.getElementById('prop-featured').checked,attributes:{propertyType:document.getElementById('prop-type').value,bedrooms:document.getElementById('prop-beds').value||undefined,bathrooms:document.getElementById('prop-baths').value||undefined,area:document.getElementById('prop-area').value||undefined,yearBuilt:document.getElementById('prop-year').value||undefined,capRate:document.getElementById('prop-caprate').value,roi:document.getElementById('prop-roi').value,amenities:aminitiesVal?aminitiesVal.split(',').map(function(s){return s.trim();}).filter(Boolean):[]}};
+    var formData=new FormData();
+    formData.append('data',JSON.stringify(propData));
+    var files=document.getElementById('prop-images').files;
+    for(var i=0;i<files.length;i++) formData.append('images',files[i]);
+    try{
+        var res=await fetch(id?'/api/properties/'+id:'/api/properties',{method:id?'PUT':'POST',headers:{'Authorization':'Bearer '+adminToken},body:formData});
+        var data=await res.json();
+        if(res.ok){showAlert(alertEl,id?'Property updated!':'Property added!','success');setTimeout(function(){closeModal();loadProperties();},1000);}
+        else{showAlert(alertEl,data.message||'Error saving property','error');}
+    }catch(err){showAlert(alertEl,'Network error','error');}
+}
+async function deleteProperty(id,btn){
+    if(!confirm('Delete this property? This cannot be undone.')) return;
+    btn.textContent='...';btn.disabled=true;
+    try{await fetch('/api/properties/'+id,{method:'DELETE',headers:{'Authorization':'Bearer '+adminToken}});loadProperties();}
+    catch(err){btn.textContent='Delete';btn.disabled=false;}
+}
+async function scrapeUrl(){
+    var url=document.getElementById('scrape-url').value.trim();
+    var alertEl=document.getElementById('scrape-alert');
+    var result=document.getElementById('scrape-result');
+    var btn=document.getElementById('scrape-btn');
+    if(!url) return;
+    btn.textContent='Scraping...';btn.disabled=true;result.style.display='none';alertEl.className='alert';
+    try{
+        var res=await fetch('/api/properties/scrape',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+adminToken},body:JSON.stringify({url})});
+        var data=await res.json();
+        if(data.success){
+            showAlert(alertEl,'Data scraped! Review below and create a property.','success');
+            result.style.display='block';
+            result.innerHTML='<div class="card"><div class="card-body"><h3 style="color:var(--silver);margin-bottom:16px">Scraped Data</h3><pre style="color:var(--gray-text);font-size:0.8rem;overflow:auto;white-space:pre-wrap">'+JSON.stringify(data.data,null,2)+'</pre><button class="btn btn-primary btn-sm" style="margin-top:16px" onclick="prefillFromScrape('+JSON.stringify(JSON.stringify(data.data))+')">Use This Data &#8594; Add Property</button></div></div>';
+        }else{showAlert(alertEl,data.message||'Scraping failed','error');}
+    }catch(err){showAlert(alertEl,'Network error','error');}
+    btn.textContent='Scrape Property Data';btn.disabled=false;
+}
+function prefillFromScrape(jsonStr){
+    var data=JSON.parse(jsonStr);
+    document.querySelectorAll('.admin-nav-item[data-section="properties"]')[0].click();
+    openPropertyModal({title:data.title||'',price:(data.price||'').replace(/[^0-9.]/g,''),location:data.address||'',description:data.description||'',scrapedData:data});
+}
+function showAlert(el,msg,type){el.textContent=msg;el.className='alert alert-'+type+' show';}
+</script>
+</body>
+</html>

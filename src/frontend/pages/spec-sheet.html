@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Spec Sheets &mdash; Obsessed Luxury Group</title>
+    <link rel="stylesheet" href="../css/main.css">
+</head>
+<body><script>document.body.className=localStorage.getItem('theme')||'light';</script>
+<header>
+    <div class="nav-inner">
+        <a href="/" class="logo">&#9632; OBSESSED<span>LUXURY GROUP</span></a>
+        <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+        <nav id="main-nav">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/contact" class="nav-link">Contact</a>
+            <a href="/spec-sheet" class="nav-link active btn-nav">Properties</a>
+            <button class="theme-toggle" id="theme-toggle">&#9728;&#65039;</button>
+        </nav>
+    </div>
+</header>
+<main>
+    <section id="listing-view" class="section">
+        <div class="container">
+            <div class="section-header">
+                <p class="hero-eyebrow">Investment Portfolio</p>
+                <h2>Available Properties</h2>
+                <div class="divider"></div>
+                <p>Select a property to access the full spec sheet. Email verification required.</p>
+            </div>
+            <div class="property-grid" id="property-grid"><div class="spinner"></div></div>
+        </div>
+    </section>
+
+    <div id="gate-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:500;overflow-y:auto;padding:40px 20px;">
+        <div style="max-width:480px;margin:0 auto;">
+            <div class="card spec-gate-card" id="gate-step-1">
+                <h2 style="color:var(--silver);margin-bottom:8px;">Access Spec Sheet</h2>
+                <p style="color:var(--gray-text);margin-bottom:24px;font-size:0.9rem">Enter your details. We&rsquo;ll send a 6-digit verification code to your email.</p>
+                <form id="access-form">
+                    <div class="form-group"><label>Email Address *</label><input type="email" id="access-email" placeholder="your@email.com" required autocomplete="email"></div>
+                    <div class="form-group"><label>Phone Number</label><input type="tel" id="access-phone" placeholder="(404) 555-0100"><div class="form-hint">Optional &mdash; for SMS updates</div></div>
+                    <div class="form-group"><label class="form-check" style="text-transform:none;letter-spacing:0;font-size:0.85rem;color:var(--gray-text)"><input type="checkbox" id="sms-optin"> Yes, I&rsquo;d like SMS updates on new investment opportunities</label></div>
+                    <div id="gate-alert" class="alert"></div>
+                    <div style="display:flex;gap:12px;margin-top:8px">
+                        <button type="submit" class="btn btn-primary" style="flex:1" id="access-submit">Send Verification Code</button>
+                        <button type="button" class="btn btn-outline" onclick="closeGate()">Cancel</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card spec-gate-card" id="gate-step-2" style="display:none">
+                <h2 style="color:var(--silver);margin-bottom:8px;">Enter Your Code</h2>
+                <p style="color:var(--gray-text);margin-bottom:24px;font-size:0.9rem">We sent a 6-digit code to <strong id="confirm-email-display"></strong></p>
+                <form id="code-form">
+                    <div class="form-group">
+                        <label>Verification Code</label>
+                        <div class="code-input-group">
+                            <input type="text" id="verify-code" maxlength="6" placeholder="000000" autocomplete="one-time-code" inputmode="numeric">
+                            <button type="submit" class="btn btn-primary" id="verify-submit">Verify</button>
+                        </div>
+                    </div>
+                    <div id="code-alert" class="alert"></div>
+                    <p style="font-size:0.8rem;color:var(--gray-text);margin-top:12px">Didn&rsquo;t receive it? <a href="#" id="resend-link" style="color:var(--silver)">Resend code</a></p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="spec-detail" style="display:none">
+        <section class="section">
+            <div class="container">
+                <button onclick="backToListing()" class="btn btn-outline btn-sm" style="margin-bottom:24px">&larr; Back to Properties</button>
+                <div id="spec-content"><div class="spinner"></div></div>
+            </div>
+        </section>
+    </div>
+</main>
+<footer><div class="footer-bottom" style="max-width:var(--max-width);margin:0 auto;padding:24px 20px"><span>&copy; 2026 Obsessed Luxury Group. All rights reserved.</span></div></footer>
+<script>
+var currentPropertyId=null;
+document.addEventListener('DOMContentLoaded',function(){
+    var toggle=document.getElementById('theme-toggle');
+    toggle.innerHTML=document.body.classList.contains('dark')?'&#9728;&#65039;':'&#127769;';
+    toggle.addEventListener('click',function(){var isDark=document.body.classList.contains('dark');document.body.className=isDark?'light':'dark';localStorage.setItem('theme',isDark?'light':'dark');toggle.innerHTML=isDark?'&#127769;':'&#9728;&#65039;';});
+    document.getElementById('hamburger').addEventListener('click',function(){document.getElementById('main-nav').classList.toggle('open');});
+    var urlParams=new URLSearchParams(window.location.search);
+    loadProperties(urlParams.get('id'));
+});
+function loadProperties(autoId){
+    fetch('/api/properties').then(function(r){return r.json();}).then(function(props){
+        var grid=document.getElementById('property-grid');
+        if(!props.length){grid.innerHTML='<p style="color:var(--gray-text);text-align:center;grid-column:1/-1;padding:40px 0">No properties available at this time.</p>';return;}
+        grid.innerHTML=props.map(function(p){
+            var img=p.images&&p.images[0]?p.images[0]:'https://via.placeholder.com/400x300/141414/C0C0C0?text=Property';
+            var ptype=(p.attributes&&p.attributes.propertyType)||'Investment Property';
+            var loc=p.location||'';
+            var beds=p.attributes&&p.attributes.bedrooms?'<span>&#127765; '+p.attributes.bedrooms+'</span>':'';
+            var baths=p.attributes&&p.attributes.bathrooms?'<span>&#128705; '+p.attributes.bathrooms+'</span>':'';
+            var cap=p.attributes&&p.attributes.capRate?'<span>&#128200; '+p.attributes.capRate+' Cap</span>':'';
+            return '<div class="card" style="cursor:pointer" onclick="openProperty(\''+p._id+'\')"><img class="card-img" src="'+img+'" alt="'+p.title+'"><div class="card-body"><div class="card-label">'+ptype+' &middot; '+loc+'</div><div class="card-title">'+p.title+'</div><div class="card-price">$'+Number(p.price).toLocaleString()+'</div><div class="card-meta">'+beds+baths+cap+'</div><div class="btn btn-outline btn-sm" style="pointer-events:none">View Spec Sheet &#128274;</div></div></div>';
+        }).join('');
+        if(autoId) setTimeout(function(){openProperty(autoId);},100);
+    }).catch(function(){document.getElementById('property-grid').innerHTML='<p style="color:var(--gray-text);text-align:center">Unable to load properties.</p>';});
+}
+function openProperty(id){
+    currentPropertyId=id;
+    if(localStorage.getItem('spec_access_token')){showSpecSheet(id,localStorage.getItem('spec_access_token'));}
+    else{document.getElementById('gate-overlay').style.display='block';document.getElementById('gate-step-1').style.display='block';document.getElementById('gate-step-2').style.display='none';document.getElementById('gate-alert').className='alert';document.body.style.overflow='hidden';}
+}
+function closeGate(){document.getElementById('gate-overlay').style.display='none';document.body.style.overflow='';}
+function backToListing(){document.getElementById('spec-detail').style.display='none';document.getElementById('listing-view').style.display='block';window.scrollTo(0,0);}
+document.getElementById('access-form').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var email=document.getElementById('access-email').value.trim();
+    var phone=document.getElementById('access-phone').value.trim();
+    var phoneOptIn=document.getElementById('sms-optin').checked;
+    var btn=document.getElementById('access-submit');
+    var alertEl=document.getElementById('gate-alert');
+    btn.textContent='Sending...';btn.disabled=true;alertEl.className='alert';
+    try{
+        var res=await fetch('/api/leads/request-access',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,phone,phoneOptIn,propertyId:currentPropertyId})});
+        var data=await res.json();
+        if(data.success){document.getElementById('confirm-email-display').textContent=email;document.getElementById('gate-step-1').style.display='none';document.getElementById('gate-step-2').style.display='block';document.getElementById('verify-code').focus();}
+        else{showAlert(alertEl,data.message||'Error sending code','error');}
+    }catch(err){showAlert(alertEl,'Network error. Please try again.','error');}
+    btn.textContent='Send Verification Code';btn.disabled=false;
+});
+document.getElementById('code-form').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var code=document.getElementById('verify-code').value.trim();
+    var email=document.getElementById('access-email').value.trim();
+    var alertEl=document.getElementById('code-alert');
+    var btn=document.getElementById('verify-submit');
+    btn.textContent='Verifying...';btn.disabled=true;alertEl.className='alert';
+    try{
+        var res=await fetch('/api/leads/verify-code',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,code,propertyId:currentPropertyId})});
+        var data=await res.json();
+        if(data.success){localStorage.setItem('spec_access_token',data.accessToken);closeGate();showSpecSheet(currentPropertyId,data.accessToken);}
+        else{showAlert(alertEl,data.message||'Invalid code. Please try again.','error');}
+    }catch(err){showAlert(alertEl,'Network error. Please try again.','error');}
+    btn.textContent='Verify';btn.disabled=false;
+});
+document.getElementById('resend-link').addEventListener('click',function(e){e.preventDefault();document.getElementById('gate-step-2').style.display='none';document.getElementById('gate-step-1').style.display='block';});
+async function showSpecSheet(id,token){
+    document.getElementById('listing-view').style.display='none';
+    document.getElementById('spec-detail').style.display='block';
+    document.getElementById('spec-content').innerHTML='<div class="spinner"></div>';
+    window.scrollTo(0,0);
+    try{
+        var res=await fetch('/api/properties/'+id,{'headers':{'x-access-token':token}});
+        if(res.status===401){localStorage.removeItem('spec_access_token');document.getElementById('spec-detail').style.display='none';document.getElementById('listing-view').style.display='block';setTimeout(function(){openProperty(id);},100);return;}
+        var p=await res.json();
+        var attrs=p.attributes||{};
+        var imgHtml=p.images&&p.images.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-bottom:32px;">'+p.images.map(function(i){return '<img src="'+i+'" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius)" loading="lazy">';}).join('')+'</div>':'';
+        var detailRows=[['Bedrooms',attrs.bedrooms],['Bathrooms',attrs.bathrooms],['Sq Footage',attrs.area?(Number(attrs.area).toLocaleString()+' sqft'):null],['Year Built',attrs.yearBuilt],['Property Type',attrs.propertyType],['Cap Rate',attrs.capRate],['ROI',attrs.roi]].filter(function(r){return r[1];});
+        var detailHtml=detailRows.length?'<div class="card" style="margin-bottom:24px"><div class="card-body"><h3 style="color:var(--heading-color);margin-bottom:20px">Property Details</h3><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px">'+detailRows.map(function(r){return '<div><div style="color:var(--gray-text);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px">'+r[0]+'</div><div style="color:var(--text);font-size:1.15rem;font-weight:600">'+r[1]+'</div></div>';}).join('')+'</div></div></div>':'';
+        var descHtml=p.description?'<div class="card" style="margin-bottom:24px"><div class="card-body"><h3 style="color:var(--heading-color);margin-bottom:12px">Description</h3><p style="color:var(--gray-text);line-height:1.8">'+p.description+'</p></div></div>':'';
+        var amenHtml=attrs.amenities&&attrs.amenities.length?'<div class="card" style="margin-bottom:24px"><div class="card-body"><h3 style="color:var(--heading-color);margin-bottom:16px">Amenities</h3><div style="display:flex;flex-wrap:wrap;gap:8px">'+attrs.amenities.map(function(a){return '<span class="badge badge-verified">'+a+'</span>';}).join('')+'</div></div></div>':'';
+        document.getElementById('spec-content').innerHTML='<div style="max-width:900px;margin:0 auto"><p style="color:var(--gold);font-size:0.8rem;letter-spacing:0.2em;text-transform:uppercase;margin-bottom:8px">'+p.location+'</p><h1 style="color:var(--heading-color);font-size:clamp(1.8rem,4vw,2.8rem);margin-bottom:8px">'+p.title+'</h1><div style="font-size:2rem;font-weight:700;color:var(--text);margin-bottom:32px">$'+Number(p.price).toLocaleString()+'</div>'+imgHtml+detailHtml+descHtml+amenHtml+'<div style="text-align:center;padding:40px 0 20px"><p style="color:var(--gray-text);margin-bottom:24px">Interested in this property? Let&rsquo;s talk.</p><a href="/contact" class="btn btn-primary">Schedule a Consultation</a></div></div>';
+    }catch(err){document.getElementById('spec-content').innerHTML='<p style="color:var(--gray-text)">Error loading property details.</p>';}
+}
+function showAlert(el,msg,type){el.textContent=msg;el.className='alert alert-'+type+' show';}
+</script>
+</body>
+</html>

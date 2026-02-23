@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact &mdash; Obsessed Luxury Group</title>
+    <link rel="stylesheet" href="../css/main.css">
+</head>
+<body><script>document.body.className=localStorage.getItem('theme')||'light';</script>
+<header>
+    <div class="nav-inner">
+        <a href="/" class="logo">&#9632; OBSESSED<span>LUXURY GROUP</span></a>
+            <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+            <nav id="main-nav">
+            <a href="/" class="nav-link">Home</a>
+            <a href="/contact" class="nav-link active">Contact</a>
+            <a href="/spec-sheet" class="nav-link btn-nav">Properties</a>
+            <button class="theme-toggle" id="theme-toggle">&#9728;&#65039;</button>
+        </nav>
+    </div>
+</header>
+<main>
+    <section class="section">
+        <div class="container" style="max-width:860px">
+            <p class="hero-eyebrow" style="margin-bottom:12px">Get In Touch</p>
+            <h1 style="color:var(--silver);font-size:clamp(2rem,5vw,3rem);margin-bottom:8px">Contact Us</h1>
+            <div class="divider" style="margin:16px 0 40px"></div>
+            <div class="contact-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start">
+                <div>
+                    <form id="contact-form">
+                        <div class="form-group"><label>Full Name *</label><input type="text" id="cf-name" placeholder="John Smith" required autocomplete="name"></div>
+                        <div class="form-group"><label>Email Address *</label><input type="email" id="cf-email" placeholder="john@example.com" required autocomplete="email"></div>
+                        <div class="form-group"><label>Phone Number</label><input type="tel" id="cf-phone" placeholder="(404) 555-0100"></div>
+                        <div class="form-group"><label class="form-check" style="text-transform:none;letter-spacing:0;font-size:0.85rem;color:var(--gray-text)"><input type="checkbox" id="cf-sms"> Yes, I&rsquo;d like SMS updates on new investment opportunities</label></div>
+                        <div class="form-group"><label>Message</label><textarea id="cf-message" placeholder="Tell us about your investment goals..."></textarea></div>
+                        <div id="contact-alert" class="alert"></div>
+                        <button type="submit" class="btn btn-primary" id="contact-submit" style="width:100%">Send Message</button>
+                    </form>
+                </div>
+                <div>
+                    <div class="card" style="margin-bottom:16px"><div class="card-body"><h3 style="color:var(--silver);margin-bottom:16px">Our Office</h3><p style="color:var(--gray-text);font-size:0.9rem;line-height:2">&#128205; 123 Peachtree Street NE<br>Suite 1200<br>Atlanta, GA 30309</p></div></div>
+                    <div class="card" style="margin-bottom:16px"><div class="card-body"><h3 style="color:var(--silver);margin-bottom:16px">Direct Contact</h3><p style="font-size:0.9rem;line-height:2.2">&#128222; <a href="tel:+14045550100" style="color:var(--silver);text-decoration:none">+1 (404) 555-0100</a><br>&#9993;&#65039; <a href="mailto:invest@prestigerealty.com" style="color:var(--silver);text-decoration:none">invest@prestigerealty.com</a></p></div></div>
+                    <div class="card"><div class="card-body"><h3 style="color:var(--silver);margin-bottom:12px">Office Hours</h3><p style="color:var(--gray-text);font-size:0.9rem;line-height:2">Mon &ndash; Fri: 9:00 AM &ndash; 6:00 PM<br>Saturday: 10:00 AM &ndash; 3:00 PM<br>Sunday: By appointment</p></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+<footer><div class="footer-bottom" style="max-width:var(--max-width);margin:0 auto;padding:24px 20px"><span>&copy; 2026 Obsessed Luxury Group. All rights reserved.</span></div></footer>
+<script>
+document.addEventListener('DOMContentLoaded',function(){
+    var toggle=document.getElementById('theme-toggle');
+    toggle.innerHTML=document.body.classList.contains('dark')?'&#9728;&#65039;':'&#127769;';
+    toggle.addEventListener('click',function(){var isDark=document.body.classList.contains('dark');document.body.className=isDark?'light':'dark';localStorage.setItem('theme',isDark?'light':'dark');toggle.innerHTML=isDark?'&#127769;':'&#9728;&#65039;';});
+    document.getElementById('hamburger').addEventListener('click',function(){document.getElementById('main-nav').classList.toggle('open');});
+    document.getElementById('contact-form').addEventListener('submit',async function(e){
+        e.preventDefault();
+        var btn=document.getElementById('contact-submit');
+        var alertEl=document.getElementById('contact-alert');
+        btn.textContent='Sending...';btn.disabled=true;alertEl.className='alert';
+        try{
+            var res=await fetch('/api/leads/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('cf-name').value.trim(),email:document.getElementById('cf-email').value.trim(),phone:document.getElementById('cf-phone').value.trim(),phoneOptIn:document.getElementById('cf-sms').checked,message:document.getElementById('cf-message').value.trim()})});
+            var data=await res.json();
+            if(data.success){alertEl.textContent='Message sent! We will be in touch within 24 hours.';alertEl.className='alert alert-success show';document.getElementById('contact-form').reset();}
+            else{alertEl.textContent=data.message||'Error sending message.';alertEl.className='alert alert-error show';}
+        }catch(err){alertEl.textContent='Network error. Please try again.';alertEl.className='alert alert-error show';}
+        btn.textContent='Send Message';btn.disabled=false;
+    });
+});
+</script>
+</body>
+</html>

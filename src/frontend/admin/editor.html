@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Editor &mdash; Obsessed Luxury Group</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/grapesjs/0.21.13/css/grapes.min.css">
+    <link rel="stylesheet" href="../css/main.css">
+    <style>
+        body{margin:0;overflow:hidden}
+        #editor-bar{background:var(--black-mid);border-bottom:1px solid #2a2a2a;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;z-index:100;position:relative}
+        #editor-bar h1{color:var(--silver);font-size:1rem;margin:0}
+        #gjs{height:calc(100vh - 60px)}
+    </style>
+</head>
+<body class="dark">
+<div id="editor-bar">
+    <div style="display:flex;align-items:center;gap:16px">
+        <a href="/admin" class="btn btn-outline btn-sm">&larr; Admin</a>
+        <h1>&#9632; Page Editor &mdash; GrapesJS</h1>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+        <select id="page-select" style="background:var(--black-soft);border:1px solid #333;color:var(--silver);padding:6px 12px;border-radius:var(--radius);font-size:0.85rem">
+            <option value="index">Homepage</option>
+            <option value="contact">Contact</option>
+            <option value="spec-sheet">Spec Sheet</option>
+        </select>
+        <button class="btn btn-outline btn-sm" id="load-page-btn">Load Page</button>
+        <button class="btn btn-primary btn-sm" id="save-btn">&#128190; Save</button>
+    </div>
+</div>
+<div id="gjs"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/grapesjs/0.21.13/grapes.min.js"></script>
+<script src="https://unpkg.com/grapesjs-blocks-basic@1.0.2/dist/index.js"></script>
+<script>
+if(!localStorage.getItem('admin_token')) window.location.href='/admin';
+var editor=grapesjs.init({
+    container:'#gjs',fromElement:false,height:'calc(100vh - 60px)',width:'auto',
+    storageManager:{type:'local',autosave:true,autoload:false,storeHtml:true,storeCss:true},
+    plugins:['gjs-blocks-basic'],pluginsOpts:{'gjs-blocks-basic':{}},
+    canvas:{styles:['../css/main.css']}
+});
+document.getElementById('load-page-btn').addEventListener('click',loadPage);
+loadPage();
+async function loadPage(){
+    var page=document.getElementById('page-select').value;
+    try{var res=await fetch('../pages/'+page+'.html');var html=await res.text();editor.setComponents(html);}
+    catch(e){console.error('Error loading page',e);}
+}
+document.getElementById('save-btn').addEventListener('click',function(){
+    var page=document.getElementById('page-select').value;
+    localStorage.setItem('page_'+page+'_html',editor.getHtml());
+    localStorage.setItem('page_'+page+'_css',editor.getCss());
+    alert('Saved to local storage. Hook up a PUT /api/pages endpoint to persist server-side.');
+});
+</script>
+</body>
+</html>
